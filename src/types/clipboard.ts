@@ -65,6 +65,7 @@ export interface Kaomoji {
 export type CustomKaomoji = Omit<Kaomoji, 'id'>
 
 export interface UserSettings {
+  language: 'system' | 'en' | 'ru'
   theme_mode: ThemeMode
   dark_background_opacity: number
   light_background_opacity: number

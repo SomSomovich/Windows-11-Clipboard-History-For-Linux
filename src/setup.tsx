@@ -1,8 +1,10 @@
+import { useI18n } from './i18n/context'
 import { SetupWizard } from './components/SetupWizard'
 import './index.css'
 import { invoke } from '@tauri-apps/api/core'
 
 export function SetupApp() {
+  const { t } = useI18n()
   const handleComplete = async () => {
     try {
       console.log('SetupApp: invoking finish_setup command')
@@ -12,7 +14,7 @@ export function SetupApp() {
       // Do not close the window on failure; keep it open so the user can retry.
       // If we close it while first_run is still true, the backend will exit the app.
       if (typeof window !== 'undefined') {
-        alert('Failed to finish setup. Please try again or check the logs for details.')
+        alert(t('Failed to finish setup. Please try again or check the logs for details.'))
       }
     }
   }

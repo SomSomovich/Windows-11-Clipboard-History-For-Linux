@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { ClipboardList } from 'lucide-react'
 import { clsx } from 'clsx'
 
@@ -9,6 +10,8 @@ interface EmptyStateProps {
  * Empty state component when there's no clipboard history
  */
 export function EmptyState({ isDark }: EmptyStateProps) {
+  const { t } = useI18n()
+
   return (
     <div
       className="flex flex-col items-center justify-center h-full py-12 px-4 text-center"
@@ -34,7 +37,7 @@ export function EmptyState({ isDark }: EmptyStateProps) {
           isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
         )}
       >
-        No clipboard history yet
+        {t('No clipboard history yet')}
       </h3>
 
       <p
@@ -43,7 +46,7 @@ export function EmptyState({ isDark }: EmptyStateProps) {
           isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
         )}
       >
-        Copy something to see it appear here. Press{' '}
+        {t('Copy something to see it appear here. Press')}{' '}
         <kbd
           className={clsx(
             'px-1.5 py-0.5 rounded text-xs font-mono',
@@ -52,7 +55,7 @@ export function EmptyState({ isDark }: EmptyStateProps) {
         >
           Super+V
         </kbd>{' '}
-        to open anytime.
+        {t('to open anytime.')}
       </p>
     </div>
   )

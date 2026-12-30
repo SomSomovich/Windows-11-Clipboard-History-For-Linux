@@ -17,6 +17,7 @@ import type { ActiveTab, UserSettings } from './types/clipboard'
 import { ClipboardTab } from './components/ClipboardTab'
 
 const DEFAULT_SETTINGS: UserSettings = {
+  language: 'system',
   theme_mode: 'system',
   dark_background_opacity: 0.7,
   light_background_opacity: 0.7,

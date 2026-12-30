@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { clsx } from 'clsx'
 import { Switch } from './Switch'
 import type { UserSettings, BooleanSettingKey } from '../types/clipboard'
@@ -24,6 +25,8 @@ export function FeaturesSection({
   isDark: boolean
   onToggle: (key: BooleanSettingKey) => void
 }) {
+  const { t } = useI18n()
+
   return (
     <section
       className={clsx(
@@ -32,18 +35,18 @@ export function FeaturesSection({
       )}
     >
       <div className="p-6 border-b border-inherit">
-        <h2 className="text-base font-semibold mb-1">Features</h2>
+        <h2 className="text-base font-semibold mb-1">{t('Features')}</h2>
         <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-          Customize the functionality of the application
+          {t('Customize the functionality of the application')}
         </p>
       </div>
       <div className="p-6 space-y-6">
         {FEATURES.map((feature) => (
           <div key={feature.key} className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium">{feature.label}</div>
+              <div className="text-sm font-medium">{t(feature.label)}</div>
               <div className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-                {feature.desc}
+                {t(feature.desc)}
               </div>
             </div>
             <Switch

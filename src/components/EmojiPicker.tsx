@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { useState, useCallback, memo, useRef } from 'react'
 import { Grid, useGridRef } from 'react-window'
 import { clsx } from 'clsx'
@@ -5,7 +6,7 @@ import { Clock } from 'lucide-react'
 import { useEmojiPicker } from '../hooks/useEmojiPicker'
 import { SearchBar } from './common/SearchBar'
 import { SectionHeader } from './common/SectionHeader'
-import type { Emoji } from '../services/emojiService'
+import { emojiName, type Emoji } from '../services/emojiService'
 
 import { PickerLayout } from './common/PickerLayout'
 import { CategoryStrip } from './common/CategoryStrip'
@@ -39,6 +40,7 @@ const EmojiCell = memo(function EmojiCell({
   onKeyDown,
   onItemFocus,
 }: EmojiCellProps) {
+  const { language } = useI18n()
   return (
     <button
       onClick={() => onSelect(emoji)}
@@ -61,8 +63,8 @@ const EmojiCell = memo(function EmojiCell({
         'hover:scale-110 transform-gpu hover:will-change-transform',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-win11-bg-accent'
       )}
-      title={emoji.name}
-      aria-label={emoji.name}
+      title={emojiName(emoji, language)}
+      aria-label={emojiName(emoji, language)}
     >
       {emoji.char}
     </button>
@@ -138,6 +140,8 @@ export interface EmojiPickerProps {
 }
 
 export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
+  const { language, t } = useI18n()
+
   const {
     searchQuery,
     setSearchQuery,
@@ -229,8 +233,8 @@ export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
         <SearchBar
           value={searchQuery}
           onChange={handleSearchChange}
-          placeholder="Search emojis..."
-          aria-label="Search emojis"
+          placeholder={t('Search emojis...')}
+          aria-label={t('Search emojis')}
           isDark={isDark}
           opacity={opacity}
         />
@@ -241,13 +245,13 @@ export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
           {!searchQuery && recentEmojis.length > 0 && (
             <div className="px-3 pb-2 flex-shrink-0">
               <div className="mb-1.5">
-                <SectionHeader icon={<Clock size={12} />} label="Recently used" />
+                <SectionHeader icon={<Clock size={12} />} label={t('Recently used')} />
               </div>
               <div
                 ref={recentGridRef}
                 className="flex flex-wrap gap-1"
                 role="grid"
-                aria-label="Recently used emojis"
+                aria-label={t('Recently used emojis')}
               >
                 {recentEmojis.slice(0, 16).map((emoji, index) => (
                   <div key={`recent-${emoji.char}`} className="w-8 h-8">
@@ -285,12 +289,12 @@ export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
           <>
             <span className="text-xl">{hoveredEmoji.char}</span>
             <span className="text-xs dark:text-win11-text-secondary text-win11Light-text-secondary truncate">
-              {hoveredEmoji.name}
+              {emojiName(hoveredEmoji, language)}
             </span>
           </>
         ) : (
           <span className="text-xs dark:text-win11-text-tertiary text-win11Light-text-secondary">
-            Click to paste emoji
+            {t('Click to paste emoji')}
           </span>
         )
       }
@@ -300,7 +304,7 @@ export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
         {filteredEmojis.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-8">
             <p className="text-sm dark:text-win11-text-secondary text-win11Light-text-secondary">
-              No emojis found
+              {t('No emojis found')}
             </p>
           </div>
         ) : (
@@ -309,7 +313,7 @@ export function EmojiPicker({ isDark, opacity }: EmojiPickerProps) {
             <div
               ref={mainGridContainerRef}
               role="grid"
-              aria-label="Emoji grid"
+              aria-label={t('Emoji grid')}
               style={{ height: dimensions.height }}
             >
               <Grid<EmojiGridData>

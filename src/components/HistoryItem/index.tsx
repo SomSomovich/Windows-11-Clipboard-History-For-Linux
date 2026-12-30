@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/context'
 import { useCallback, forwardRef, useRef } from 'react'
 import { clsx } from 'clsx'
 import { Pin, X, Image as ImageIcon, Type } from 'lucide-react'
@@ -41,6 +42,8 @@ export const HistoryItem = forwardRef<HTMLDivElement, HistoryItemProps>(function
   },
   ref
 ) {
+  const { t } = useI18n()
+
   const internalRef = useRef<HTMLDivElement | null>(null)
 
   // Normalize forwarded ref and keep a local ref so we can safely call focus()
@@ -158,7 +161,7 @@ export const HistoryItem = forwardRef<HTMLDivElement, HistoryItemProps>(function
               ? { backgroundColor: colorPreview.data }
               : getTertiaryBackgroundStyle(isDark, secondaryOpacity)
           }
-          title={colorPreview ? `Color: ${colorPreview.data}` : undefined}
+          title={colorPreview ? `${t('Color:')} ${colorPreview.data}` : undefined}
         >
           {colorPreview ? null : isText ? (
             <Type
@@ -212,7 +215,7 @@ export const HistoryItem = forwardRef<HTMLDivElement, HistoryItemProps>(function
                   ? 'text-win11-text-tertiary'
                   : 'text-win11Light-text-secondary'
             )}
-            title={item.pinned ? 'Unpin' : 'Pin'}
+            title={item.pinned ? t('Unpin') : t('Pin')}
             tabIndex={-1}
           >
             <Pin className="w-4 h-4" fill={item.pinned ? 'currentColor' : 'none'} />
@@ -229,7 +232,7 @@ export const HistoryItem = forwardRef<HTMLDivElement, HistoryItemProps>(function
                 : 'text-win11Light-text-secondary hover:bg-win11Light-bg-tertiary',
               'hover:text-win11-error'
             )}
-            title="Delete"
+            title={t('Delete')}
             tabIndex={-1}
           >
             <X className="w-4 h-4" />

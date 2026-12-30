@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { memo } from 'react'
 import { clsx } from 'clsx'
 import { getTertiaryBackgroundStyle } from '../utils/themeUtils'
@@ -25,6 +26,7 @@ export const CategoryPill = memo(function CategoryPill({
   isDark,
   opacity,
 }: CategoryPillProps) {
+  const { t } = useI18n()
   return (
     <button
       onClick={onClick}
@@ -45,7 +47,7 @@ export const CategoryPill = memo(function CategoryPill({
       )}
       style={!isActive ? getTertiaryBackgroundStyle(isDark, opacity) : undefined}
     >
-      {category}
+      {t(category)}
     </button>
   )
 })

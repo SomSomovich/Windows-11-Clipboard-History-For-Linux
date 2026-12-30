@@ -84,6 +84,64 @@ fn set_mouse_state(state: State<AppState>, inside: bool) {
 
 // --- User Settings Commands ---
 
+struct LocalizedTrayMenu {
+    show: MenuItem<tauri::Wry>,
+    settings: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+}
+
+fn localized<'a>(language: &str, english: &'a str, russian: &'a str) -> &'a str {
+    if language == "ru" {
+        russian
+    } else {
+        english
+    }
+}
+
+fn refresh_ui_language(app: &AppHandle, settings: &UserSettings) {
+    let language = settings.effective_language();
+    if let Some(menu) = app.try_state::<LocalizedTrayMenu>() {
+        let _ = menu.show.set_text(localized(
+            language,
+            "Show Clipboard",
+            "Показать буфер обмена",
+        ));
+        let _ = menu
+            .settings
+            .set_text(localized(language, "Settings", "Настройки"));
+        let _ = menu.quit.set_text(localized(language, "Quit", "Выход"));
+    }
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let _ = tray.set_tooltip(Some(localized(
+            language,
+            "Clipboard History",
+            "История буфера обмена",
+        )));
+    }
+    for (label, english, russian) in [
+        ("main", "Clipboard History", "История буфера обмена"),
+        (
+            "setup",
+            "Setup - Clipboard History",
+            "Настройка — История буфера обмена",
+        ),
+        (
+            "settings",
+            "Settings - Clipboard History",
+            "Настройки — История буфера обмена",
+        ),
+    ] {
+        if let Some(window) = app.get_webview_window(label) {
+            let _ = window.set_title(localized(language, english, russian));
+        }
+    }
+}
+
+#[tauri::command]
+fn get_system_language() -> &'static str {
+    UserSettings::default().effective_language()
+}
+
 #[tauri::command]
 fn get_user_settings() -> Result<UserSettings, String> {
     let manager = UserSettingsManager::new();
@@ -94,10 +152,12 @@ fn get_user_settings() -> Result<UserSettings, String> {
 fn set_user_settings(
     app: AppHandle,
     state: State<AppState>,
-    new_settings: UserSettings,
+    mut new_settings: UserSettings,
 ) -> Result<(), String> {
+    new_settings.validate();
     let manager = UserSettingsManager::new();
     manager.save(&new_settings)?;
+    refresh_ui_language(&app, &new_settings);
 
     // Update clipboard manager's max history size if it changed
     {
@@ -905,6 +965,7 @@ fn main() {
             let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &settings, &quit])?;
+            app.manage(LocalizedTrayMenu { show, settings, quit });
 
 
 
@@ -943,6 +1004,7 @@ fn main() {
                     }
                 })
                 .build(app)?;
+            refresh_ui_language(app.handle(), &settings);
 
             // Update icon asynchronously if dynamic is enabled (to fix the initial default icon)
             if settings.enable_dynamic_tray_icon {
@@ -1088,6 +1150,7 @@ fn main() {
             finish_setup, // Register the new command
             set_mouse_state,
             get_user_settings,
+            get_system_language,
             set_user_settings,
             is_settings_window_visible,
             copy_text_to_clipboard,

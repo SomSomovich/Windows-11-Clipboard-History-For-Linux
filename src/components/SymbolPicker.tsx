@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { useState, useCallback, memo, useRef } from 'react'
 import { Grid, useGridRef } from 'react-window'
 import { clsx } from 'clsx'
@@ -136,6 +137,8 @@ export interface SymbolPickerProps {
 }
 
 export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
+  const { t } = useI18n()
+
   const {
     searchQuery,
     setSearchQuery,
@@ -220,7 +223,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
         <SearchBar
           value={searchQuery}
           onChange={handleSearchChange}
-          placeholder="Search symbols..."
+          placeholder={t('Search symbols...')}
           isDark={isDark}
           opacity={opacity}
         />
@@ -231,7 +234,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
           {!searchQuery && !selectedCategory && recentSymbols.length > 0 && (
             <div className="px-3 pb-2 flex-shrink-0">
               <div className="mb-1.5">
-                <SectionHeader icon={<Clock size={12} />} label="Recently used" />
+                <SectionHeader icon={<Clock size={12} />} label={t('Recently used')} />
               </div>
               <div ref={recentGridRef} className="flex flex-wrap gap-1">
                 {recentSymbols.slice(0, 16).map((symbol, index) => (
@@ -276,7 +279,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
           </>
         ) : (
           <span className="text-xs dark:text-win11-text-tertiary text-win11Light-text-secondary">
-            Click to paste symbol
+            {t('Click to paste symbol')}
           </span>
         )
       }
@@ -286,7 +289,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
         {filteredSymbols.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-8">
             <p className="text-sm dark:text-win11-text-secondary text-win11Light-text-secondary">
-              No symbols found
+              {t('No symbols found')}
             </p>
           </div>
         ) : (
@@ -295,7 +298,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
             <div
               ref={mainGridContainerRef}
               role="grid"
-              aria-label="Symbol grid"
+              aria-label={t('Symbol grid')}
               style={{ height: dimensions.height }}
             >
               <Grid<SymbolGridData>

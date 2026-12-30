@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/context'
 import { useState, memo, useRef } from 'react'
 import { Grid, useGridRef } from 'react-window'
 import { clsx } from 'clsx'
@@ -127,6 +128,8 @@ export interface SymbolPickerProps {
 }
 
 export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
+  const { t } = useI18n()
+
   const {
     searchQuery,
     setSearchQuery,
@@ -182,7 +185,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
             setRecentFocusedIndex(0)
             setMainFocusedIndex(0)
           }}
-          placeholder="Search symbols..."
+          placeholder={t('Search symbols...')}
           isDark={isDark}
           opacity={opacity}
         />
@@ -195,7 +198,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
               <div className="flex items-center gap-1.5 mb-1.5">
                 <Clock className="w-3 h-3 dark:text-win11-text-tertiary text-win11Light-text-secondary" />
                 <span className="text-xs dark:text-win11-text-tertiary text-win11Light-text-secondary">
-                  Recently used
+                  {t('Recently used')}
                 </span>
               </div>
               <div ref={recentGridRef} className="flex flex-wrap gap-1 pb-2">
@@ -245,7 +248,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
           </>
         ) : (
           <span className="text-xs dark:text-win11-text-tertiary text-win11Light-text-secondary">
-            Click to paste symbol
+            {t('Click to paste symbol')}
           </span>
         )
       }
@@ -258,7 +261,7 @@ export function SymbolPicker({ isDark, opacity }: SymbolPickerProps) {
         {filteredSymbols.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-8">
             <p className="text-sm dark:text-win11-text-secondary text-win11Light-text-secondary">
-              No symbols found
+              {t('No symbols found')}
             </p>
           </div>
         ) : (

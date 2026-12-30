@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { useState, memo, useRef, useCallback } from 'react'
 import { Grid, useGridRef } from 'react-window'
 import { clsx } from 'clsx'
@@ -39,6 +40,8 @@ const GifCell = memo(function GifCell({
   onKeyDown,
   onItemFocus,
 }: GifCellProps) {
+  const { t } = useI18n()
+
   const [isLoaded, setIsLoaded] = useState(false)
   const [hasError, setHasError] = useState(false)
 
@@ -70,7 +73,7 @@ const GifCell = memo(function GifCell({
         {/* Error state */}
         {hasError && (
           <div className="absolute inset-0 flex items-center justify-center text-xs dark:text-win11-text-disabled text-win11Light-text-disabled">
-            Failed
+            {t('Failed')}
           </div>
         )}
 
@@ -191,6 +194,8 @@ export interface GifPickerProps {
 }
 
 export function GifPicker({ isDark, opacity }: GifPickerProps) {
+  const { t } = useI18n()
+
   const {
     searchQuery,
     setSearchQuery,
@@ -253,7 +258,7 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
     }
 
     if (gifs.length === 0) {
-      return <EmptyState message="No GIFs found. Try a different search!" />
+      return <EmptyState message={t('No GIFs found. Try a different search!')} />
     }
 
     if (dimensions.width > 0 && dimensions.height > 0) {
@@ -261,7 +266,7 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
         <div
           ref={gridContainerRef}
           role="grid"
-          aria-label="GIF grid"
+          aria-label={t('GIF grid')}
           style={{ height: gridHeight }}
         >
           <Grid<GifGridData>
@@ -298,8 +303,8 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
           value={searchQuery}
           onChange={(val: string) => setSearchQuery(val)}
           onClear={handleClearSearch}
-          placeholder="Search Tenor GIFs..."
-          aria-label="Search Tenor GIFs"
+          placeholder={t('Search Tenor GIFs...')}
+          aria-label={t('Search Tenor GIFs')}
           isDark={isDark}
           opacity={opacity}
           rightActions={
@@ -312,7 +317,7 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
                 'hover:dark:bg-win11-bg-card-hover hover:bg-win11Light-bg-card-hover',
                 'transition-colors duration-150'
               )}
-              title="Show trending"
+              title={t('Show trending')}
               style={getTertiaryBackgroundStyle(isDark, opacity)}
             >
               <TrendingUp size={14} />
@@ -325,13 +330,13 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
           {searchQuery ? (
             <SectionHeader
               icon={<Search size={12} />}
-              label={`Results for "${searchQuery}"`}
+              label={`${t('Results for')} "${searchQuery}"`}
               rightContent={isLoading && <RefreshCw size={12} className="animate-spin" />}
             />
           ) : (
             <SectionHeader
               icon={<TrendingUp size={12} />}
-              label="Trending GIFs"
+              label={t('Trending GIFs')}
               rightContent={isLoading && <RefreshCw size={12} className="animate-spin" />}
             />
           )}
@@ -340,7 +345,7 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
       footer={
         <div className="w-full text-center">
           <span className="text-[10px] dark:text-win11-text-disabled text-win11Light-text-disabled">
-            Powered by Tenor
+            {t('Powered by Tenor')}
           </span>
         </div>
       }
@@ -351,7 +356,7 @@ export function GifPicker({ isDark, opacity }: GifPickerProps) {
           <div className="bg-win11Light-bg-card dark:bg-win11-bg-card p-4 rounded-xl shadow-lg flex flex-col items-center gap-3 border border-win11Light-border-subtle dark:border-win11-border-subtle">
             <div className="w-8 h-8 border-4 border-win11-bg-accent border-t-transparent rounded-full animate-spin" />
             <span className="text-sm font-medium text-win11Light-text-primary dark:text-win11-text-primary">
-              Pasting GIF...
+              {t('Pasting GIF...')}
             </span>
           </div>
         </div>

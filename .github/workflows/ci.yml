@@ -53,6 +53,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Test localization
+        run: npm run test:i18n
+
       - name: Check TypeScript
         run: npm run build
 
@@ -61,6 +64,9 @@ jobs:
 
       - name: Run Clippy
         run: cd src-tauri && cargo clippy -- -D warnings
+
+      - name: Test settings compatibility
+        run: cd src-tauri && cargo test --lib user_settings::tests
 
   # Build for Linux
   build-linux:

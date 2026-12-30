@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { clsx } from 'clsx'
 import { invoke } from '@tauri-apps/api/core'
@@ -17,6 +18,8 @@ interface KaomojiPickerProps {
 }
 
 export function KaomojiPicker({ isDark, opacity, customKaomojis = [] }: KaomojiPickerProps) {
+  const { t } = useI18n()
+
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
 
@@ -80,7 +83,7 @@ export function KaomojiPicker({ isDark, opacity, customKaomojis = [] }: KaomojiP
             setCategoryFocusedIndex(0)
             setGridFocusedIndex(0)
           }}
-          placeholder="Search kaomoji..."
+          placeholder={t('Search kaomoji...')}
           isDark={isDark}
           opacity={opacity}
         />
@@ -102,12 +105,12 @@ export function KaomojiPicker({ isDark, opacity, customKaomojis = [] }: KaomojiP
           <>
             <span className="text-xl">{hoveredKaomoji.text}</span>
             <span className="text-xs dark:text-win11-text-secondary text-win11Light-text-secondary truncate">
-              {hoveredKaomoji.category}
+              {t(hoveredKaomoji.category)}
             </span>
           </>
         ) : (
           <span className="text-xs dark:text-win11-text-tertiary text-win11Light-text-secondary">
-            Click to paste kaomoji
+            {t('Click to paste kaomoji')}
           </span>
         )
       }
@@ -118,7 +121,7 @@ export function KaomojiPicker({ isDark, opacity, customKaomojis = [] }: KaomojiP
           ref={gridContainerRef}
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"
           role="grid"
-          aria-label="Kaomoji grid"
+          aria-label={t('Kaomoji grid')}
         >
           {kaomojis.map((item, index) => (
             <button
@@ -143,15 +146,15 @@ export function KaomojiPicker({ isDark, opacity, customKaomojis = [] }: KaomojiP
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-win11-bg-accent',
                 isDark ? 'hover:bg-win11-bg-card-hover' : 'hover:bg-win11Light-bg-card-hover'
               )}
-              title={item.category}
-              aria-label={`${item.text} - ${item.category}`}
+              title={t(item.category)}
+              aria-label={`${item.text} - ${t(item.category)}`}
             >
               {item.text}
             </button>
           ))}
           {kaomojis.length === 0 && (
             <div className="col-span-full py-8 text-center text-sm opacity-60">
-              No kaomojis found
+              {t('No kaomojis found')}
             </div>
           )}
         </div>

@@ -10,6 +10,9 @@ const USER_SETTINGS_FILE: &str = "user_settings.json";
 /// User-configurable settings for the application
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserSettings {
+    /// Interface language: system, en, or ru.
+    #[serde(default = "default_language")]
+    pub language: String,
     /// Theme mode: "system", "dark", or "light"
     pub theme_mode: String,
     /// Background opacity for dark mode (0.0 to 1.0)
@@ -63,6 +66,22 @@ pub struct CustomKaomoji {
     pub keywords: Vec<String>,
 }
 
+fn locale_language(locale: &str) -> &'static str {
+    let language = locale
+        .split(['_', '-', '.', '@'])
+        .next()
+        .unwrap_or_default();
+    if language.eq_ignore_ascii_case("ru") {
+        "ru"
+    } else {
+        "en"
+    }
+}
+
+fn default_language() -> String {
+    "system".to_string()
+}
+
 fn default_true() -> bool {
     true
 }
@@ -86,6 +105,7 @@ fn default_unit() -> String {
 impl Default for UserSettings {
     fn default() -> Self {
         Self {
+            language: default_language(),
             theme_mode: "system".to_string(),
             dark_background_opacity: 0.70,
             light_background_opacity: 0.70,
@@ -102,6 +122,21 @@ impl Default for UserSettings {
 }
 
 impl UserSettings {
+    pub fn effective_language(&self) -> &'static str {
+        match self.language.as_str() {
+            "en" => "en",
+            "ru" => "ru",
+            _ => {
+                let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
+                    .iter()
+                    .filter_map(|key| std::env::var(key).ok())
+                    .find(|value| !value.is_empty())
+                    .unwrap_or_default();
+                locale_language(&locale)
+            }
+        }
+    }
+
     pub fn auto_delete_interval_in_minutes(&self) -> u64 {
         if self.auto_delete_interval == 0 {
             return 0;
@@ -122,6 +157,10 @@ impl UserSettings {
     pub fn validate(&mut self) {
         self.dark_background_opacity = self.dark_background_opacity.clamp(0.0, 1.0);
         self.light_background_opacity = self.light_background_opacity.clamp(0.0, 1.0);
+
+        if !["system", "en", "ru"].contains(&self.language.as_str()) {
+            self.language = default_language();
+        }
 
         // Validate theme_mode
         if !["system", "dark", "light"].contains(&self.theme_mode.as_str()) {
@@ -233,6 +272,24 @@ mod tests {
         assert_eq!(settings.theme_mode, "system");
         assert!((settings.dark_background_opacity - 0.70).abs() < f32::EPSILON);
         assert!((settings.light_background_opacity - 0.70).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn language_is_backward_compatible_and_validated() {
+        let mut old = serde_json::to_value(UserSettings::default()).unwrap();
+        old.as_object_mut().unwrap().remove("language");
+        let mut settings: UserSettings = serde_json::from_value(old).unwrap();
+        assert_eq!(settings.language, "system");
+        settings.language = "ru".into();
+        settings.validate();
+        assert_eq!(settings.effective_language(), "ru");
+        settings.language = "en".into();
+        assert_eq!(settings.effective_language(), "en");
+        settings.language = "invalid".into();
+        settings.validate();
+        assert_eq!(settings.language, "system");
+        assert_eq!(locale_language("ru_RU.UTF-8"), "ru");
+        assert_eq!(locale_language("en_US.UTF-8"), "en");
     }
 
     #[test]

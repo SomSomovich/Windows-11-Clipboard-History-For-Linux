@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { clsx } from 'clsx'
 import { useState } from 'react'
 import { LayoutList } from 'lucide-react'
@@ -27,6 +28,8 @@ export function Header({
   onToggleCompact,
   showCompactToggle = true,
 }: HeaderProps) {
+  const { t } = useI18n()
+
   const [isHovered, setIsHovered] = useState(false)
   const [isCompactHovered, setIsCompactHovered] = useState(false)
 
@@ -40,7 +43,7 @@ export function Header({
             isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
           )}
         >
-          {title}
+          {t(title)}
         </h1>
         {itemCount > 0 && (
           <span
@@ -74,7 +77,7 @@ export function Header({
             style={
               isCompactHovered ? getTertiaryBackgroundStyle(isDark, tertiaryOpacity) : undefined
             }
-            title={isCompact ? 'Detail View' : 'Compact View'}
+            title={isCompact ? t('Detail View') : t('Compact View')}
           >
             <LayoutList size={16} className={clsx(!isCompact && 'opacity-50')} />
           </button>
@@ -100,9 +103,9 @@ export function Header({
               ? getTertiaryBackgroundStyle(isDark, tertiaryOpacity)
               : undefined
           }
-          title="Clear all"
+          title={t('Clear all')}
         >
-          <span className="text-xs">Clear All</span>
+          <span className="text-xs">{t('Clear All')}</span>
         </button>
       </div>
     </div>

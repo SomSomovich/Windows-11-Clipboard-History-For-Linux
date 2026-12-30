@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { clsx } from 'clsx'
@@ -24,6 +25,8 @@ export function ClipboardTab(props: {
   settings: UserSettings
   tabBarRef: React.RefObject<TabBarRef | null>
 }) {
+  const { t } = useI18n()
+
   const {
     history,
     isLoading,
@@ -328,7 +331,7 @@ export function ClipboardTab(props: {
             onChange={setSearchQuery}
             isDark={isDark}
             opacity={secondaryOpacity}
-            placeholder="Search history..."
+            placeholder={t('Search history...')}
             isRegex={isRegexMode}
             onToggleRegex={() => setIsRegexMode(!isRegexMode)}
             onClear={() => {
@@ -347,11 +350,11 @@ export function ClipboardTab(props: {
               isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
             )}
           >
-            {searchQuery ? 'No items found' : 'No clipboard history yet'}
+            {searchQuery ? t('No items found') : t('No clipboard history yet')}
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 p-3" role="listbox" aria-label="Clipboard history">
+        <div className="flex flex-col gap-2 p-3" role="listbox" aria-label={t('Clipboard history')}>
           {showSections ? (
             <>
               <button
@@ -372,7 +375,7 @@ export function ClipboardTab(props: {
                 aria-expanded={pinnedExpanded}
               >
                 <Pin size={12} />
-                <span>Pinned</span>
+                <span>{t('Pinned')}</span>
                 <span className="ml-auto opacity-60">{pinnedItems.length}</span>
                 <ChevronDown
                   size={12}
@@ -406,7 +409,7 @@ export function ClipboardTab(props: {
               {unpinnedItems.length > 0 && (
                 <div className="flex items-center gap-1.5 px-1 py-1 text-xs dark:text-win11-text-tertiary text-win11Light-text-tertiary">
                   <History size={12} />
-                  <span>Recent</span>
+                  <span>{t('Recent')}</span>
                   <span className="ml-auto opacity-60">{unpinnedItems.length}</span>
                 </div>
               )}

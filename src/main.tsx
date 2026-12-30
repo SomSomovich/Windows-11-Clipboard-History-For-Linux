@@ -8,6 +8,7 @@ import ClipboardApp from './ClipboardApp'
 import SettingsApp from './SettingsApp'
 import { SetupApp } from './setup'
 import './index.css'
+import { I18nProvider } from './i18n/I18nProvider'
 
 /**
  * Main app wrapper that handles first-run check and launches setup window if needed
@@ -95,6 +96,8 @@ export default function Root() {
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <Root />
+    <I18nProvider>
+      <Root />
+    </I18nProvider>
   </React.StrictMode>
 )

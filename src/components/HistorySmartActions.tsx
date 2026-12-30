@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { clsx } from 'clsx'
 import { ExternalLink, Mail } from 'lucide-react'
 import type { SmartAction } from '../services/smartActionService'
@@ -13,6 +14,8 @@ export function HistorySmartActions({
   isDark: boolean
   onActionClick: (e: React.MouseEvent, action: SmartAction) => void
 }) {
+  const { t } = useI18n()
+
   if (!linkAction && !emailAction) return null
 
   const buttonClasses = (isDark: boolean) =>
@@ -29,7 +32,7 @@ export function HistorySmartActions({
         <button
           onClick={(e) => onActionClick(e, linkAction)}
           className={buttonClasses(isDark)}
-          title="Open Link"
+          title={t('Open Link')}
           tabIndex={-1}
         >
           <ExternalLink className="w-4 h-4" />
@@ -39,7 +42,7 @@ export function HistorySmartActions({
         <button
           onClick={(e) => onActionClick(e, emailAction)}
           className={buttonClasses(isDark)}
-          title="Compose Email"
+          title={t('Compose Email')}
           tabIndex={-1}
         >
           <Mail className="w-4 h-4" />

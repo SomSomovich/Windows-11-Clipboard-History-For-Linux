@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/context'
 import { forwardRef, memo, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { Search, X, Regex } from 'lucide-react'
@@ -32,6 +33,8 @@ export const SearchBar = memo(
     },
     ref
   ) {
+    const { t } = useI18n()
+
     const backgroundColor = getTertiaryBackgroundStyle(isDark, opacity).backgroundColor
 
     const handleClear = () => {
@@ -51,8 +54,8 @@ export const SearchBar = memo(
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          aria-label={ariaLabel ?? placeholder}
+          placeholder={t(placeholder)}
+          aria-label={t(ariaLabel ?? placeholder)}
           className={clsx(
             'w-full h-9 pl-9 rounded-lg',
             'text-sm',
@@ -82,8 +85,8 @@ export const SearchBar = memo(
                 'hover:dark:bg-win11-bg-card-hover hover:bg-win11Light-bg-card-hover',
                 'transition-colors duration-150'
               )}
-              title="Clear search"
-              aria-label="Clear search"
+              title={t('Clear search')}
+              aria-label={t('Clear search')}
             >
               <X size={14} />
             </button>
@@ -100,8 +103,8 @@ export const SearchBar = memo(
                   ? 'text-win11-bg-accent bg-win11-bg-accent/10'
                   : 'dark:text-win11-text-secondary text-win11Light-text-secondary hover:dark:bg-win11-bg-card-hover hover:bg-win11Light-bg-card-hover'
               )}
-              title="Toggle Regex search"
-              aria-label="Toggle Regex search"
+              title={t('Toggle Regex search')}
+              aria-label={t('Toggle Regex search')}
             >
               <Regex size={14} />
             </button>

@@ -1,3 +1,5 @@
+import { useI18n } from '../i18n/context'
+import { manualInstructions } from '../i18n/manualInstructions'
 import { invoke } from '@tauri-apps/api/core'
 import { useState, useEffect } from 'react'
 import { clsx } from 'clsx'
@@ -106,6 +108,8 @@ const WizardButton = ({
 }
 
 export function SetupWizard({ onComplete }: SetupWizardProps) {
+  const { language, t } = useI18n()
+
   const [step, setStep] = useState(0)
   const [permissions, setPermissions] = useState<PermissionStatus | null>(null)
   const [shortcutTools, setShortcutTools] = useState<ShortcutToolsStatus | null>(null)
@@ -297,7 +301,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
         )}
       >
-        Welcome to Clipboard History
+        {t('Welcome to Clipboard History')}
       </h2>
       <p
         className={clsx(
@@ -305,12 +309,12 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
         )}
       >
-        A Windows 11-style clipboard manager for Linux.
+        {t('A Windows 11-style clipboard manager for Linux.')}
         <br />
-        Let's set up a few things to get you started.
+        {t("Let's set up a few things to get you started.")}
       </p>
       <Button id="start" onClick={() => setStep(1)} primary>
-        Get Started
+        {t('Get Started')}
       </Button>
     </div>,
 
@@ -336,7 +340,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
           )}
         >
-          Input Permissions
+          {t('Input Permissions')}
         </h2>
         <p
           className={clsx(
@@ -344,7 +348,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
           )}
         >
-          Required to simulate Ctrl+V for pasting.
+          {t('Required to simulate Ctrl+V for pasting.')}
         </p>
       </div>
 
@@ -360,7 +364,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           ) : (
             <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           )}
-          <span>{permissions.suggestion}</span>
+          <span>{t(permissions.suggestion)}</span>
         </div>
       )}
 
@@ -369,11 +373,11 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
       <div className="flex gap-3 justify-center">
         {!permissions?.uinput_accessible && (
           <Button id="fix" onClick={handleFixPermissions} disabled={fixing}>
-            {fixing ? 'Fixing...' : 'Fix Now'}
+            {fixing ? t('Fixing...') : t('Fix Now')}
           </Button>
         )}
         <Button id="perm-continue" onClick={() => setStep(2)} primary>
-          {permissions?.uinput_accessible ? 'Continue' : 'Skip'}
+          {permissions?.uinput_accessible ? t('Continue') : t('Skip')}
         </Button>
       </div>
     </div>,
@@ -400,7 +404,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
           )}
         >
-          Keyboard Shortcut
+          {t('Keyboard Shortcut')}
         </h2>
         <p
           className={clsx(
@@ -408,7 +412,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
           )}
         >
-          Set up{' '}
+          {t('Set up')}{' '}
           <kbd
             className={clsx(
               'px-2 py-0.5 rounded text-xs font-mono',
@@ -417,7 +421,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           >
             Super + V
           </kbd>{' '}
-          to open clipboard.
+          {t('to open clipboard.')}
         </p>
       </div>
 
@@ -431,7 +435,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           >
             <Settings className="w-4 h-4" />
             <span>
-              Detected:{' '}
+              {t('Detected:')}{' '}
               <strong
                 className={isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'}
               >
@@ -448,11 +452,12 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-medium mb-1">
-              {conflicts.conflicts.length} shortcut conflict
-              {conflicts.conflicts.length > 1 ? 's' : ''} detected
+              {language === 'ru'
+                ? `${t('Shortcut conflicts detected:')} ${conflicts.conflicts.length}`
+                : `${conflicts.conflicts.length} shortcut conflict${conflicts.conflicts.length > 1 ? 's' : ''} detected`}
             </p>
             <p className="text-xs opacity-90 mb-2">
-              Super+V is already used by {conflicts.conflicts[0].owner} for "
+              {t('Super+V is already used by')} {conflicts.conflicts[0].owner} {t('for')} "
               {conflicts.conflicts[0].current_action}"
             </p>
             {conflicts.can_auto_resolve && (
@@ -464,17 +469,19 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
                 >
                   <span className="flex items-center gap-2">
                     <Zap className="w-4 h-4" />
-                    {resolvingConflicts ? 'Resolving...' : 'Auto-Fix Conflicts'}
+                    {resolvingConflicts ? t('Resolving...') : t('Auto-Fix Conflicts')}
                   </span>
                 </Button>
                 <p className="text-xs opacity-60">
-                  This will comment out conflicting lines in your config. A backup will be created.
+                  {t(
+                    'This will comment out conflicting lines in your config. A backup will be created.'
+                  )}
                 </p>
               </div>
             )}
             {!conflicts.can_auto_resolve && (
               <p className="text-xs opacity-75 mt-1">
-                Manual resolution required. See instructions below.
+                {t('Manual resolution required. See instructions below.')}
               </p>
             )}
           </div>
@@ -484,7 +491,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
       {conflictsResolved && (
         <div className={clsx('mb-4', statusCardClass('success'))}>
           <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <span>Conflicts resolved! Super+V is now available.</span>
+          <span>{t('Conflicts resolved! Super+V is now available.')}</span>
         </div>
       )}
 
@@ -492,7 +499,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
         <div className={clsx('mb-4', statusCardClass('error'))}>
           <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium">Failed to resolve conflicts</p>
+            <p className="font-medium">{t('Failed to resolve conflicts')}</p>
             <p className="text-xs opacity-90">{conflictError}</p>
           </div>
         </div>
@@ -501,7 +508,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
       {shortcutRegistered && (
         <div className={clsx('mb-4', statusCardClass('success'))}>
           <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <span>Shortcut registered successfully!</span>
+          <span>{t('Shortcut registered successfully!')}</span>
         </div>
       )}
 
@@ -509,9 +516,13 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
         <div className="mb-4 space-y-3">
           <div className={statusCardClass('warning')}>
             <div>
-              <p className="font-medium mb-2">Manual Setup Required:</p>
+              <p className="font-medium mb-2">{t('Manual Setup Required:')}</p>
               <p className="whitespace-pre-line opacity-90 text-xs">
-                {shortcutTools.manual_instructions}
+                {manualInstructions(
+                  language,
+                  shortcutTools.desktop_environment,
+                  shortcutTools.manual_instructions
+                )}
               </p>
             </div>
           </div>
@@ -521,7 +532,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           >
             <span className="flex items-center justify-center gap-2">
               <Copy className="w-4 h-4" />
-              {copied ? 'Copied!' : 'Copy command path'}
+              {copied ? t('Copied!') : t('Copy command path')}
             </span>
           </Button>
         </div>
@@ -537,13 +548,13 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
               disabled={registeringShortcut}
               primary
             >
-              {registeringShortcut ? 'Registering...' : 'Register Automatically'}
+              {registeringShortcut ? t('Registering...') : t('Register Automatically')}
             </Button>
           )}
 
         {!shortcutTools?.can_register_automatically && !showManualInstructions && (
           <Button id="show-manual" onClick={() => setShowManualInstructions(true)}>
-            Show Manual Instructions
+            {t('Show Manual Instructions')}
           </Button>
         )}
 
@@ -552,7 +563,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           onClick={() => setStep(3)}
           primary={shortcutRegistered || showManualInstructions}
         >
-          {shortcutRegistered || showManualInstructions ? 'Continue' : 'Skip'}
+          {shortcutRegistered || showManualInstructions ? t('Continue') : t('Skip')}
         </Button>
       </div>
     </div>,
@@ -579,7 +590,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
           )}
         >
-          Start on Login?
+          {t('Start on Login?')}
         </h2>
         <p
           className={clsx(
@@ -587,16 +598,16 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
           )}
         >
-          Start automatically when you log in?
+          {t('Start automatically when you log in?')}
         </p>
       </div>
 
       <div className="flex gap-3 justify-center">
         <Button id="enable-autostart" onClick={handleEnableAutostart} primary>
-          Yes, enable
+          {t('Yes, enable')}
         </Button>
         <Button id="skip-autostart" onClick={() => setStep(4)}>
-          No thanks
+          {t('No thanks')}
         </Button>
       </div>
     </div>,
@@ -619,7 +630,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           isDark ? 'text-win11-text-primary' : 'text-win11Light-text-primary'
         )}
       >
-        You're all set!
+        {t("You're all set!")}
       </h2>
       <p
         className={clsx(
@@ -627,7 +638,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
           isDark ? 'text-win11-text-secondary' : 'text-win11Light-text-secondary'
         )}
       >
-        Press the shortcut anytime to open clipboard history.
+        {t('Press the shortcut anytime to open clipboard history.')}
       </p>
       <div className="flex items-center justify-center gap-2 mb-6">
         <Keyboard
@@ -648,7 +659,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
         </kbd>
       </div>
       <Button id="finish" onClick={handleComplete} primary>
-        Start Using
+        {t('Start Using')}
       </Button>
     </div>,
   ]
@@ -684,7 +695,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
               key={`dot-${i}`}
               onClick={() => i < step && setStep(i)}
               disabled={i >= step}
-              aria-label={`Step ${i + 1}`}
+              aria-label={`${t('Step')} ${i + 1}`}
               className={clsx(
                 'h-1.5 w-1.5 rounded-full transition-all duration-200',
                 getProgressDotClass(i)

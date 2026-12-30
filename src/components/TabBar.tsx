@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/context'
 import { forwardRef, useRef, useImperativeHandle, useCallback, useState } from 'react'
 import { clsx } from 'clsx'
 import { ClipboardList, Smile, Type, Omega } from 'lucide-react'
@@ -28,6 +29,7 @@ export const TabBar = forwardRef<TabBarRef, TabBarProps>(function TabBar(
   { activeTab, onTabChange, isDark, tertiaryOpacity },
   ref
 ) {
+  const { t } = useI18n()
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [hoveredTab, setHoveredTab] = useState<ActiveTab | null>(null)
 
@@ -90,6 +92,8 @@ export const TabBar = forwardRef<TabBarRef, TabBarProps>(function TabBar(
             onMouseEnter={() => setHoveredTab(tab.id)}
             onMouseLeave={() => setHoveredTab(null)}
             role="tab"
+            aria-label={t(tab.label)}
+            title={t(tab.label)}
             aria-selected={isActive}
             tabIndex={isActive ? 0 : -1}
             className={clsx(
@@ -108,7 +112,7 @@ export const TabBar = forwardRef<TabBarRef, TabBarProps>(function TabBar(
             }
           >
             <Icon className="w-4 h-4" />
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span className="hidden sm:inline">{t(tab.label)}</span>
           </button>
         )
       })}

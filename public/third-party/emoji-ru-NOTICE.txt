@@ -1,0 +1,4 @@
+Russian emoji annotations: Unicode CLDR JSON 48.0.0.
+Source: https://github.com/unicode-org/cldr-json/tree/48.0.0/cldr-json/cldr-annotations-full/annotations/ru
+Additional derived annotations: https://github.com/unicode-org/cldr-json/tree/48.0.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/ru
+Subset keyed by the emoji supported by emojilib. See CLDR-LICENSE.txt.

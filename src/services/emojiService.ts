@@ -3,11 +3,16 @@
  * Loads emoji data from emojilib and provides a clean interface for the application
  */
 import emojilib from 'emojilib'
+import russianEmojiData from '../data/emoji-ru.json'
+import type { Language } from '../i18n/messages'
+
+const russianEmoji: Record<string, string[]> = russianEmojiData
 
 /** Lightweight emoji interface for the app */
 export interface Emoji {
   char: string
   name: string
+  nameRu?: string
   keywords: string[]
   category: string
 }
@@ -130,11 +135,13 @@ export function loadEmojis(): Emoji[] {
     // First keyword is typically the name
     const name = keywords[0].split('_').join(' ')
     const category = detectCategory(keywords)
+    const russian = russianEmoji[char]
 
     emojis.push({
       char,
       name,
-      keywords,
+      nameRu: russian?.[0],
+      keywords: russian ? [...keywords, ...russian] : keywords,
       category,
     })
   }
@@ -160,4 +167,8 @@ export function getCategories(): string[] {
  */
 export function getEmojisByCategory(category: string): Emoji[] {
   return loadEmojis().filter((e) => e.category === category)
+}
+
+export function emojiName(emoji: Emoji, language: Language): string {
+  return language === 'ru' ? (emoji.nameRu ?? emoji.name) : emoji.name
 }

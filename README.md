@@ -49,6 +49,10 @@ Most Linux clipboard managers are purely functional but lack visual appeal. This
 
 ---
 
+## Interface languages
+
+Choose System, English, or Русский in Settings → Appearance. Russian emoji names and search keywords use [Unicode CLDR 48](https://github.com/unicode-org/cldr-json/tree/48.0.0), distributed under the [Unicode License V3](public/third-party/CLDR-LICENSE.txt).
+
 ## ⌨️ Shortcuts & Usage
 
 | Key | Action |

@@ -1,3 +1,5 @@
+import { useI18n } from './i18n/context'
+import { formatInterval } from './i18n/messages'
 import { useState, useEffect, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow, Window } from '@tauri-apps/api/window'
@@ -15,6 +17,7 @@ const MIN_HISTORY_SIZE = 1
 const MAX_HISTORY_SIZE = 100_000
 
 const DEFAULT_SETTINGS: UserSettings = {
+  language: 'system',
   theme_mode: 'system',
   dark_background_opacity: 0.7,
   light_background_opacity: 0.7,
@@ -121,6 +124,8 @@ interface KeyboardShortcutsSectionProps {
 }
 
 function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
+  const { t } = useI18n()
+
   const [registering, setRegistering] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -165,10 +170,10 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
               <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
             </svg>
           </div>
-          <h2 className="text-base font-semibold">Keyboard Shortcuts</h2>
+          <h2 className="text-base font-semibold">{t('Keyboard Shortcuts')}</h2>
         </div>
         <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-          Register the application shortcuts in your desktop environment
+          {t('Register the application shortcuts in your desktop environment')}
         </p>
       </div>
 
@@ -199,16 +204,16 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
               <span
                 className={clsx('text-xs font-sans', isDark ? 'text-gray-400' : 'text-gray-500')}
               >
-                {desc}
+                {t(desc)}
               </span>
             </div>
           ))}
         </div>
 
         <p className={clsx('text-xs leading-relaxed', isDark ? 'text-gray-500' : 'text-gray-400')}>
-          Shortcuts are only registered when you explicitly request it. If you removed a shortcut
-          from your system settings and it was re-added, use this button to re-register only the
-          ones you want.
+          {t(
+            'Shortcuts are only registered when you explicitly request it. If you removed a shortcut from your system settings and it was re-added, use this button to re-register only the ones you want.'
+          )}
         </p>
 
         {/* Status feedback */}
@@ -226,7 +231,7 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
             >
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            Shortcuts registered successfully!
+            {t('Shortcuts registered successfully!')}
           </div>
         )}
         {status === 'error' && (
@@ -236,7 +241,7 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
               isDark ? 'bg-red-500/10 text-red-400' : 'bg-red-50 text-red-600'
             )}
           >
-            <p className="font-medium">Registration failed</p>
+            <p className="font-medium">{t('Registration failed')}</p>
             {errorMessage && <p className="mt-1 opacity-80">{errorMessage}</p>}
           </div>
         )}
@@ -255,7 +260,7 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
           {registering ? (
             <>
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Registering...
+              {t('Registering...')}
             </>
           ) : (
             <>
@@ -271,7 +276,7 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
               >
                 <path d="M12 5v14M5 12h14" />
               </svg>
-              Register Shortkeys in System
+              {t('Register Shortkeys in System')}
             </>
           )}
         </button>
@@ -284,6 +289,8 @@ function KeyboardShortcutsSection({ isDark }: KeyboardShortcutsSectionProps) {
  * Settings App Component - Configuration UI for Win11 Clipboard History
  */
 function SettingsApp() {
+  const { language, t } = useI18n()
+
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -458,7 +465,7 @@ function SettingsApp() {
       >
         <div className="flex flex-col items-center gap-3">
           <div className="w-6 h-6 border-2 border-win11-bg-accent border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs opacity-60 font-medium">Loading preferences...</span>
+          <span className="text-xs opacity-60 font-medium">{t('Loading preferences...')}</span>
         </div>
       </div>
     )
@@ -481,9 +488,9 @@ function SettingsApp() {
         )}
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Personalization</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t('Personalization')}</h1>
           <p className={clsx('text-sm mt-1', isDark ? 'text-gray-400' : 'text-gray-500')}>
-            Customize the look and feel of your clipboard history
+            {t('Customize the look and feel of your clipboard history')}
           </p>
         </div>
 
@@ -503,7 +510,7 @@ function SettingsApp() {
               {isSaving && (
                 <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
               )}
-              {saveMessage || 'Saving...'}
+              {t(saveMessage || 'Saving...')}
             </div>
           )}
         </div>
@@ -528,9 +535,34 @@ function SettingsApp() {
                 <MonitorIcon />
               )}
             </div>
-            <h2 className="text-base font-semibold">Appearance</h2>
+            <h2 className="text-base font-semibold">{t('Appearance')}</h2>
           </div>
 
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <div>
+              <label htmlFor="interface-language" className="text-sm font-medium">
+                {t('Language')}
+              </label>
+              <p className={clsx('text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500')}>
+                {t('Choose the interface language')}
+              </p>
+            </div>
+            <select
+              id="interface-language"
+              value={settings.language ?? 'system'}
+              onChange={(event) =>
+                updateSettings({ language: event.target.value as UserSettings['language'] })
+              }
+              className={clsx(
+                'rounded-md px-3 py-2 text-sm border focus:ring-2 focus:ring-win11-bg-accent',
+                isDark ? 'bg-win11-bg-tertiary border-white/10' : 'bg-white border-gray-200'
+              )}
+            >
+              <option value="system">{t('System')}</option>
+              <option value="en">English</option>
+              <option value="ru">Русский</option>
+            </select>
+          </div>
           <div className="grid grid-cols-3 gap-4">
             {(['system', 'light', 'dark'] as ThemeMode[]).map((mode) => (
               <button
@@ -573,7 +605,9 @@ function SettingsApp() {
                           : 'text-gray-700'
                     )}
                   >
-                    {mode === 'system' ? 'System' : mode}
+                    {mode === 'system' && language === 'ru'
+                      ? t('System theme')
+                      : t(mode === 'system' ? 'System' : mode)}
                   </span>
                 </div>
 
@@ -601,9 +635,9 @@ function SettingsApp() {
           >
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium">Dynamic Tray Icon</div>
+                <div className="text-sm font-medium">{t('Dynamic Tray Icon')}</div>
                 <div className={clsx('text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500')}>
-                  Adapt tray icon color to system theme.
+                  {t('Adapt tray icon color to system theme.')}
                 </div>
               </div>
               <Switch
@@ -642,22 +676,22 @@ function SettingsApp() {
               </svg>
             </div>
             <div>
-              <h2 className="text-base font-semibold">Auto-delete History</h2>
+              <h2 className="text-base font-semibold">{t('Auto-delete History')}</h2>
               <p className={clsx('text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500')}>
-                Automatically clear old clipboard items (except pinned)
+                {t('Automatically clear old clipboard items (except pinned)')}
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1 flex flex-col gap-2">
-              <label className="text-xs font-medium opacity-60 ml-1">Time value</label>
+              <label className="text-xs font-medium opacity-60 ml-1">{t('Time value')}</label>
               <div className="relative">
                 <input
                   type="number"
                   min="0"
                   value={settings.auto_delete_interval || ''}
-                  placeholder="0 (Disabled)"
+                  placeholder={t('0 (Disabled)')}
                   onChange={(e) => handleAutoDeleteValueChange(e.target.value)}
                   className={clsx(
                     'w-full px-4 py-2.5 rounded-lg border outline-none transition-all font-medium',
@@ -670,7 +704,7 @@ function SettingsApp() {
             </div>
 
             <div className="flex-1 flex flex-col gap-2">
-              <label className="text-xs font-medium opacity-60 ml-1">Time unit</label>
+              <label className="text-xs font-medium opacity-60 ml-1">{t('Time unit')}</label>
               <div className="flex gap-2">
                 {(['minutes', 'hours', 'days', 'weeks'] as const).map((unit) => (
                   <button
@@ -685,7 +719,7 @@ function SettingsApp() {
                           : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
                     )}
                   >
-                    {unit}
+                    {t(unit)}
                   </button>
                 ))}
               </div>
@@ -695,14 +729,18 @@ function SettingsApp() {
           <div className="mt-4 p-3 rounded-lg bg-win11-bg-accent/5 border border-win11-bg-accent/10">
             <p className="text-[11px] leading-relaxed opacity-70">
               {settings.auto_delete_interval === 0 ? (
-                <span className="font-medium">Auto-delete is currently disabled.</span>
+                <span className="font-medium">{t('Auto-delete is currently disabled.')}</span>
               ) : (
                 <>
-                  Clipboard history items will be deleted after{' '}
+                  {t('Clipboard history items will be deleted after')}{' '}
                   <span className="font-bold text-win11-bg-accent">
-                    {settings.auto_delete_interval} {settings.auto_delete_unit}
+                    {formatInterval(
+                      language,
+                      settings.auto_delete_interval,
+                      settings.auto_delete_unit
+                    )}
                   </span>
-                  . Pinned items are never deleted.
+                  {t('. Pinned items are never deleted.')}
                 </>
               )}
             </p>
@@ -718,9 +756,9 @@ function SettingsApp() {
           )}
         >
           <div className="p-6 border-b border-inherit">
-            <h2 className="text-base font-semibold mb-1">Window Transparency</h2>
+            <h2 className="text-base font-semibold mb-1">{t('Window Transparency')}</h2>
             <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-              Control the backdrop opacity intensity
+              {t('Control the backdrop opacity intensity')}
             </p>
           </div>
 
@@ -747,15 +785,16 @@ function SettingsApp() {
                 <path d="M12 17h.01" />
               </svg>
               <div>
-                <p className="font-medium text-xs">{renderingEnv.reason}</p>
+                <p className="font-medium text-xs">{t(renderingEnv.reason)}</p>
                 <p
                   className={clsx(
                     'text-[11px] mt-1',
                     isDark ? 'text-yellow-400/70' : 'text-yellow-700'
                   )}
                 >
-                  Transparency and rounded window corners have been automatically disabled to
-                  prevent rendering artefacts.
+                  {t(
+                    'Transparency and rounded window corners have been automatically disabled to prevent rendering artefacts.'
+                  )}
                 </p>
               </div>
             </div>
@@ -766,7 +805,7 @@ function SettingsApp() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <label htmlFor="dark-opacity" className="text-sm font-medium">
-                  Dark Mode Opacity
+                  {t('Dark Mode Opacity')}
                 </label>
                 <div
                   className={clsx(
@@ -801,7 +840,7 @@ function SettingsApp() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <label htmlFor="light-opacity" className="text-sm font-medium">
-                  Light Mode Opacity
+                  {t('Light Mode Opacity')}
                 </label>
                 <div
                   className={clsx(
@@ -842,9 +881,9 @@ function SettingsApp() {
           )}
         >
           <div className="p-6 border-b border-inherit">
-            <h2 className="text-base font-semibold mb-1">UI Scale</h2>
+            <h2 className="text-base font-semibold mb-1">{t('UI Scale')}</h2>
             <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-              Adjust the clipboard window size for your display
+              {t('Adjust the clipboard window size for your display')}
             </p>
           </div>
 
@@ -852,7 +891,7 @@ function SettingsApp() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <label htmlFor="ui-scale" className="text-sm font-medium">
-                  Clipboard Window Scale
+                  {t('Clipboard Window Scale')}
                 </label>
                 <div
                   className={clsx(
@@ -879,7 +918,7 @@ function SettingsApp() {
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 accent-win11-bg-accent"
               />
               <p className={clsx('text-xs', isDark ? 'text-gray-500' : 'text-gray-400')}>
-                This setting only affects the clipboard popup, not this settings window
+                {t('This setting only affects the clipboard popup, not this settings window')}
               </p>
             </div>
           </div>
@@ -893,9 +932,9 @@ function SettingsApp() {
           )}
         >
           <div className="p-6 border-b border-inherit">
-            <h2 className="text-base font-semibold mb-1">History Settings</h2>
+            <h2 className="text-base font-semibold mb-1">{t('History Settings')}</h2>
             <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-              Configure clipboard history behavior
+              {t('Configure clipboard history behavior')}
             </p>
           </div>
 
@@ -903,11 +942,11 @@ function SettingsApp() {
             <div className="flex justify-between items-center">
               <div>
                 <label htmlFor="max-history" className="text-sm font-medium">
-                  Maximum History Size
+                  {t('Maximum History Size')}
                 </label>
                 <p className={clsx('text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500')}>
-                  Number of clipboard items to keep ({MIN_HISTORY_SIZE} -{' '}
-                  {MAX_HISTORY_SIZE.toLocaleString()})
+                  {t('Number of clipboard items to keep (')}
+                  {MIN_HISTORY_SIZE} - {MAX_HISTORY_SIZE.toLocaleString()})
                 </p>
               </div>
               <input
@@ -945,9 +984,9 @@ function SettingsApp() {
           )}
         >
           <div className="p-6 border-b border-inherit">
-            <h2 className="text-base font-semibold mb-1">Custom Kaomoji</h2>
+            <h2 className="text-base font-semibold mb-1">{t('Custom Kaomoji')}</h2>
             <p className={clsx('text-xs', isDark ? 'text-gray-400' : 'text-gray-500')}>
-              Add your own personal kaomojis to the collection
+              {t('Add your own personal kaomojis to the collection')}
             </p>
           </div>
 
@@ -975,7 +1014,7 @@ function SettingsApp() {
                 onClick={addCustomKaomoji}
                 className="px-4 py-2 bg-win11-bg-accent text-white rounded-md text-sm font-medium hover:opacity-90 active:scale-95 transition-all"
               >
-                Add
+                {t('Add')}
               </button>
             </div>
 
@@ -996,7 +1035,7 @@ function SettingsApp() {
                     <button
                       onClick={() => removeCustomKaomojiAt(idx)}
                       className="opacity-0 group-hover:opacity-100 p-1 text-red-500 hover:bg-red-500/10 rounded transition-all"
-                      title="Delete"
+                      title={t('Delete')}
                     >
                       <svg
                         width="14"
@@ -1022,7 +1061,7 @@ function SettingsApp() {
                   isDark ? 'text-gray-500' : 'text-gray-400'
                 )}
               >
-                No custom kaomojis yet
+                {t('No custom kaomojis yet')}
               </div>
             )}
           </div>
@@ -1052,7 +1091,7 @@ function SettingsApp() {
             )}
           >
             <ResetIcon />
-            Reset to defaults
+            {t('Reset to defaults')}
           </button>
         </div>
       </main>
@@ -1068,7 +1107,7 @@ function SettingsApp() {
           onClick={handleClose}
           className="px-8 py-2.5 bg-win11-bg-accent hover:opacity-90 active:scale-95 text-white rounded-lg text-sm font-semibold shadow-sm transition-all"
         >
-          Done
+          {t('Done')}
         </button>
       </footer>
     </div>
